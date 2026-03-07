@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat Admin - Echo Soul</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .header {
+      background: #333;
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    .chat-list {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .chat-item {
+      border-bottom: 1px solid #eee;
+      padding: 15px 0;
+    }
+    .chat-item:last-child {
+      border-bottom: none;
+    }
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .chat-title {
+      font-weight: bold;
+      font-size: 18px;
+    }
+    .chat-date {
+      color: #666;
+      font-size: 14px;
+    }
+    .chat-link {
+      color: #007bff;
+      text-decoration: none;
+      padding: 5px 10px;
+      border: 1px solid #007bff;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .chat-link:hover {
+      background: #007bff;
+      color: white;
+    }
+    .no-chats {
+      text-align: center;
+      color: #666;
+      padding: 40px;
+    }
+    .refresh-btn {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+    .refresh-btn:hover {
+      background: #218838;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Chat Administration</h1>
+      <p>View all conversations in your system</p>
+    </div>
+    
+    <button class="refresh-btn" onclick="loadChats()">Refresh Chats</button>
+    
+    <div class="chat-list" id="chatList">
+      <div class="no-chats">Loading chats...</div>
+    </div>
+  </div>
+
+  <script>
+    async function loadChats() {
+      try {
+        const response = await fetch('/api/admin/chats');
+        const chats = await response.json();
+        
+        const chatList = document.getElementById('chatList');
+        
+        if (chats.length === 0) {
+          chatList.innerHTML = '<div class="no-chats">No chats found</div>';
+          return;
+        }
+        
+        chatList.innerHTML = chats.map(chat => `
+          <div class="chat-item">
+            <div class="chat-header">
+              <div class="chat-title">${chat.character_name}</div>
+              <div class="chat-date">${new Date(chat.created_at).toLocaleString()}</div>
+            </div>
+            <div>
+              <a href="/chat/${chat.id}" class="chat-link" target="_blank">Open Chat</a>
+            </div>
+          </div>
+        `).join('');
+        
+      } catch (error) {
+        console.error('Error loading chats:', error);
+        document.getElementById('chatList').innerHTML = '<div class="no-chats">Error loading chats</div>';
+      }
+    }
+    
+    // Load chats when page loads
+    loadChats();
+  </script>
+</body>
+</html>
