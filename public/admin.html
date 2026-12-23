@@ -97,7 +97,7 @@
   <script>
     async function loadChats() {
       try {
-        const response = await fetch('/api/admin/chats');
+        const response = await fetch('/api/admin/chats', { headers: { 'x-admin-key': prompt('Admin key') || '' } });
         const chats = await response.json();
         
         const chatList = document.getElementById('chatList');

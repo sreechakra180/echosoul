@@ -26,12 +26,12 @@ app.use(express.static(path.join(__dirname, 'public')));   // index.html & asset
 const supabaseUrl = 'https://sjrdpkwsimdsddrzdnhc.supabase.co';
 const supabaseKey = process.env.SUPABASE_KEY;
 
-if (!supabaseKey) {
-  console.error('SUPABASE_KEY environment variable is not set');
-  process.exit(1);
-}
+// Without a database key the app runs in demo mode: in-memory data, fixed replies.
+const DEMO_MODE = process.env.DEMO_MODE === '1' || !supabaseKey;
+const demo = DEMO_MODE ? require('./demo-mode') : null;
+if (DEMO_MODE) console.warn('DEMO MODE: data is kept in memory and replies are fixed lines.');
 
-const supabase = createClient(supabaseUrl, supabaseKey);
+const supabase = DEMO_MODE ? demo.client : createClient(supabaseUrl, supabaseKey);
 
 // ---------- Database Functions ----------
 // Function to create a new chat session
@@ -484,6 +484,13 @@ app.post('/chat/:chatId/message', authenticateToken, async (req, res) => {
     // Save the user message
     await addMessage(chatId, text, true);
 
+    if (DEMO_MODE) {
+      const soFar = (await getMessages(chatId)).filter(m => m.is_user).length;
+      const demoReply = demo.reply(character, soFar - 1);
+      await addMessage(chatId, demoReply, false);
+      return res.json({ reply: demoReply });
+    }
+
     // Check if Groq API key is available
     if (!process.env.GROQ_API_KEY) {
       console.error('Groq API key is missing');
@@ -596,8 +603,17 @@ app.get('/chat/:chatId', (req, res) => {
 });
 
 // ---------- Admin Routes ----------
+// Admin routes stay closed unless ADMIN_KEY is set and the request sends the same key
+function requireAdminKey(req, res, next) {
+  const expected = process.env.ADMIN_KEY;
+  if (!expected || req.get('x-admin-key') !== expected) {
+    return res.status(403).json({ error: 'Admin key required' });
+  }
+  next();
+}
+
 // Admin route to get all chats
-app.get('/api/admin/chats', async (req, res) => {
+app.get('/api/admin/chats', requireAdminKey, async (req, res) => {
   try {
     console.log('Admin request: Getting all chats');
     const { data, error } = await supabase

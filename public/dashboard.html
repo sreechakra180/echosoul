@@ -466,8 +466,8 @@
                 document.addEventListener('click', e=>{
                     if(!e.target.classList.contains('chat-btn')) return;
                     const name = e.target.dataset.char;
-                    fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({character:name})})
-                        .then(r=>r.json())
+                    fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+localStorage.getItem('token')}, body:JSON.stringify({character:name})})
+                        .then(r=>{ if(r.status===401||r.status===403){ window.location.href='/login'; throw new Error('Please sign in first'); } return r.json(); })
                         .then(data=>window.location.href=`/chat/${data.chatId}`);
                 });
             })

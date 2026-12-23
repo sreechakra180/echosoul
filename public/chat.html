@@ -506,7 +506,8 @@
     async function loadChat() {
       try {
         console.log('Loading chat with ID:', chatId);
-        const convRes = await fetch(`/api/chat/${chatId}`);
+        const convRes = await fetch(`/api/chat/${chatId}`, { headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } });
+        if (convRes.status === 401 || convRes.status === 403) { window.location.href = '/login'; return; }
         console.log('Response status:', convRes.status);
         
         if (!convRes.ok) {
@@ -603,7 +604,7 @@
         console.log('Sending message to chat:', chatId);
         const res = await fetch(`/chat/${chatId}/message`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('token')}` },
           body: JSON.stringify({ text })
         });
         
