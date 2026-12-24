@@ -5,7 +5,7 @@ Chat with historical and fictional characters that answer in their own voice.
 <!-- demo:start -->
 [![Watch the demo of EchoSoul: Character Chat](https://sreechakra180.github.io/project-videos/echosoul/thumb.jpg)](https://sreechakra180.github.io/project-videos/echosoul/)
 
-**[Watch the video](https://sreechakra180.github.io/project-videos/echosoul/)** (3:13, AI voice) · **[MP4 file](https://sreechakra180.github.io/project-videos/echosoul/video.mp4)** · [Architecture](./ARCHITECTURE.md) · [Narration script](./DEMO_SCRIPT.md)
+**[Watch the video](https://sreechakra180.github.io/project-videos/echosoul/)** (3:21, AI voice) · **[MP4 file](https://sreechakra180.github.io/project-videos/echosoul/video.mp4)** · [Architecture](./ARCHITECTURE.md) · [Narration script](./DEMO_SCRIPT.md)
 
 **Status:** Demo mode - live tested without keys
 <!-- demo:end -->
